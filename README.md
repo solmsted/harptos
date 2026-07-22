@@ -13,16 +13,8 @@ year occurs every four years.
 This module's default export is a function. This function can be called with the
 `new` keyword as a constructor or called without the `new` keyword as a factory.
 
-When using ECMAScript modules:
-
 ```JavaScript
 import _Harptos from 'harptos';
-```
-
-When using CommonJS modules:
-
-```JavaScript
-const _Harptos = require('harptos').default;
 ```
 
 ### Constructor
@@ -93,7 +85,21 @@ Shieldmeet leap day because they are not within a tenday.
 * `harptos.dayOfYear` - Positive integer number day of year. The first day of
 the year is 1.
 
+* `harptos.daysInMonth` - Positive integer number of days in this instance's
+month. Most months have 30 days. A month that is immediately followed by a
+festival day has 31, because that festival is counted as the 31st day of the
+month. Flamerule in a leap year has 32 to account for the Shieldmeet leap day.
+
+* `harptos.daysInYear` - Positive integer number of days in this instance's year.
+This is 365, or 366 in a leap year.
+
 * `harptos.inLeapYear` - Boolean whether this instance's year is a leap year.
+
+* `harptos.isFestival` - Boolean whether this instance is one of the festival
+days that fall between the months. These days are not within a tenday.
+
+* `harptos.isShieldmeet` - Boolean whether this instance is Shieldmeet, the leap
+day that occurs once every four years as the 32nd day of Flamerule.
 
 * `harptos.monthName` - String name of the month.
 
@@ -114,6 +120,10 @@ name of the moon phase.
 
 * `harptos.season` - String name of one of the four seasons.
 
+* `harptos.tenday` - Optional positive integer number tenday of the month. The
+first tenday of the month is 1 and the last is 3. This value is undefined on
+festival days because they are not within a tenday.
+
 * `harptos.year` - Integer number Dalereckoning year.
 
 * `harptos.yearName` - Optional string name of the year. Year names are defined
@@ -121,15 +131,68 @@ by the roll of years. This value is undefined in years that do not have a name.
 
 ### Instance Methods
 
-* `harptos.equals(other)` - Requires one argument which should be a Harptos
-instance. It returns true if the other instance refers to the same date as this
-instance, otherwise it returns false.
+* `harptos.add(duration)` - Returns a new Harptos instance advanced by the given
+duration. The duration is an optional object that may have any of four
+properties: `days`, `tendays`, `months`, and `years`. A tenday is ten days. Years
+and months are applied first, with the day of month constrained to the length of
+the target month, and then days and tendays are applied as an exact number of
+days. For example, adding one year to Shieldmeet lands on Midsummer, the 31st day
+of Flamerule, when the target year is not a leap year. Called with no argument it
+returns an equivalent copy.
+
+* `harptos.endOfMonth()` - Returns a new Harptos instance for the last day of
+this instance's month. Because a festival day is counted as the final day of the
+month it follows, this is that festival day in the months that have one, and it
+is Shieldmeet for Flamerule in a leap year.
+
+* `harptos.endOfTenday()` - Returns a new Harptos instance for the last day, the
+tenth, of this instance's tenday. This value is undefined on festival days
+because they are not within a tenday.
+
+* `harptos.endOfYear()` - Returns a new Harptos instance for the last day of this
+instance's year, which is always the 30th day of Nightal.
+
+* `harptos.equals(other)` - Returns true if the argument is a Harptos instance
+that refers to the same date as this instance. Returns false for any other value,
+including values that are not Harptos instances.
+
+* `harptos.since(other)` - Returns the duration from another date to this date as
+an object with a `days` property. The argument may be anything the constructor
+accepts. The result is positive when this instance is the later date. Because
+months are not a uniform length, the duration is expressed only in days.
+
+* `harptos.startOfMonth()` - Returns a new Harptos instance for the first day of
+this instance's month.
+
+* `harptos.startOfTenday()` - Returns a new Harptos instance for the first day of
+this instance's tenday. This value is undefined on festival days because they are
+not within a tenday.
+
+* `harptos.startOfYear()` - Returns a new Harptos instance for the first day of
+this instance's year, which is always the 1st day of Hammer.
+
+* `harptos.subtract(duration)` - Returns a new Harptos instance moved back by the
+given duration. This is the inverse of `add` and accepts the same duration
+object.
 
 * `harptos.toJSON()` - Returns a plain JavaScript object with three properties:
 `dayOfMonth`, `monthOfYear`, and `year`.
 
 * `harptos.toString()` - Returns a date string containing the year, the month of
 year, and the day of month separated by dashes.
+
+* `harptos.until(other)` - Returns the duration from this date to another date as
+an object with a `days` property. The argument may be anything the constructor
+accepts. The result is positive when the argument is the later date. Because
+months are not a uniform length, the duration is expressed only in days.
+
+* `harptos.with(fields)` - Returns a new Harptos instance with the given fields
+replaced by the values in the argument. The argument is an optional object that
+may have any of three properties: `dayOfMonth`, `monthOfYear`, and `year`. Fields
+that are omitted are carried over from this instance. It throws a RangeError if
+the resulting date is not valid. Combined with `daysInMonth` this is a convenient
+way to find the boundaries of a period, such as `harptos.with({ dayOfMonth: 1 })`
+for the first day of the month.
 
 ### Static Methods
 
@@ -138,8 +201,29 @@ instances. If the date referred to by instance `a` is before the date referred
 to by instance `b`, it returns `-1`. If the date referred to by instance `a` is
 after the date referred to by instance `b`, it returns `1`. If the date referred
 to by instance `a` is the same as the date referred to by instance `b`, it
-returns `0`. This method could be used with `Array.prototype.sort` to sort an
-array of Harptos instances.
+returns `0`. It throws a TypeError if either argument is not a Harptos instance.
+This method could be used with `Array.prototype.sort` to sort an array of Harptos
+instances.
+
+* `_Harptos.range(start, end)` - Returns an iterable iterator that yields a
+Harptos instance for each day from `start` up to but not including `end`. Both
+arguments may be anything the constructor accepts. The range is empty when
+`start` is not before `end`. The iterator is lazy, so it can describe a very
+large span of days without creating them all at once.
+
+The iterator can be used anywhere an iterable is expected, such as a `for...of`
+loop, the spread operator, or `Array.from`. This example collects the names of
+the festival days that occur during the year 1492.
+
+```JavaScript
+const festivals = [];
+
+for (const date of _Harptos.range('1492-01-01', '1493-01-01')) {
+    if (date.isFestival) {
+        festivals.push(date.dayName);
+    }
+}
+```
 
 ### Type Coercion
 
