@@ -1,10 +1,10 @@
-import _chai from 'chai';
+import _chai from 'isotropic-dev-dependencies/lib/chai.js';
 import _Error from 'isotropic-error';
-import _Harptos from '../js/harptos.js';
-import _mocha from 'mocha';
+import _Harptos from '../lib/harptos.js';
+import _test from 'node:test';
 
-_mocha.describe('harptos', () => {
-    _mocha.it('should construct harptos objects', () => {
+_test.describe('harptos', () => {
+    _test.it('should construct harptos objects', () => {
         _chai.expect(_Harptos).to.be.a('function');
 
         const harptos = new _Harptos({
@@ -20,7 +20,7 @@ _mocha.describe('harptos', () => {
         _chai.expect(harptos).to.have.property('year', 1);
     });
 
-    _mocha.it('should be a harptos object factory', () => {
+    _test.it('should be a harptos object factory', () => {
         _chai.expect(_Harptos).to.be.a('function');
 
         const harptos = _Harptos({
@@ -36,7 +36,7 @@ _mocha.describe('harptos', () => {
         _chai.expect(harptos).to.have.property('year', 1);
     });
 
-    _mocha.it('should calculate the number of days since Dalereckoning', () => {
+    _test.it('should calculate the number of days since Dalereckoning', () => {
         _chai.expect(_Harptos({
             dayOfMonth: 21,
             monthOfYear: 7,
@@ -134,7 +134,7 @@ _mocha.describe('harptos', () => {
         })).to.have.property('day', 545227);
     });
 
-    _mocha.it('should allow construction using the number of days since Dalereckoning', () => {
+    _test.it('should allow construction using the number of days since Dalereckoning', () => {
         {
             const harptos = _Harptos(-237941);
 
@@ -280,7 +280,7 @@ _mocha.describe('harptos', () => {
         }
     });
 
-    _mocha.it('should allow construction using a date string', () => {
+    _test.it('should allow construction using a date string', () => {
         {
             const harptos = _Harptos('-652-07-21');
 
@@ -410,7 +410,7 @@ _mocha.describe('harptos', () => {
         }
     });
 
-    _mocha.it('should provide specific day names', () => {
+    _test.it('should provide specific day names', () => {
         _chai.expect(_Harptos({
             dayOfMonth: 31,
             monthOfYear: 1,
@@ -472,7 +472,7 @@ _mocha.describe('harptos', () => {
         })).to.have.property('dayName', 'Winter Solstice');
     });
 
-    _mocha.it('should provide the day of tenday', () => {
+    _test.it('should provide the day of tenday', () => {
         _chai.expect(_Harptos({
             dayOfMonth: 21,
             monthOfYear: 7,
@@ -570,7 +570,7 @@ _mocha.describe('harptos', () => {
         })).to.have.property('dayOfTenday', void null);
     });
 
-    _mocha.it('should provide the day of year', () => {
+    _test.it('should provide the day of year', () => {
         _chai.expect(_Harptos({
             dayOfMonth: 21,
             monthOfYear: 7,
@@ -668,7 +668,7 @@ _mocha.describe('harptos', () => {
         })).to.have.property('dayOfYear', 275);
     });
 
-    _mocha.it('should provide whether the date is in a leap year', () => {
+    _test.it('should provide whether the date is in a leap year', () => {
         _chai.expect(_Harptos({
             dayOfMonth: 21,
             monthOfYear: 7,
@@ -766,7 +766,7 @@ _mocha.describe('harptos', () => {
         })).to.have.property('inLeapYear', true);
     });
 
-    _mocha.it('should provide the month name', () => {
+    _test.it('should provide the month name', () => {
         _chai.expect(_Harptos({
             dayOfMonth: 3,
             monthOfYear: 1,
@@ -840,7 +840,7 @@ _mocha.describe('harptos', () => {
         })).to.have.property('monthName', 'Nightal');
     });
 
-    _mocha.it('should provide the moon phase', () => {
+    _test.it('should provide the moon phase', () => {
         const firstQuarterDatesByLeapYearOffset = {
                 0: [
                     '01-23',
@@ -1153,7 +1153,7 @@ _mocha.describe('harptos', () => {
         }
     });
 
-    _mocha.it('should provide the season', () => {
+    _test.it('should provide the season', () => {
         _chai.expect(_Harptos({
             dayOfMonth: 21,
             monthOfYear: 7,
@@ -1251,7 +1251,7 @@ _mocha.describe('harptos', () => {
         })).to.have.property('season', 'Autumn');
     });
 
-    _mocha.it('should provide the year name', () => {
+    _test.it('should provide the year name', () => {
         _chai.expect(_Harptos({
             dayOfMonth: 21,
             monthOfYear: 7,
@@ -1349,7 +1349,7 @@ _mocha.describe('harptos', () => {
         })).to.have.property('yearName', 'Year of Three Ships Sailing');
     });
 
-    _mocha.it('should serialize to JSON', () => {
+    _test.it('should serialize to JSON', () => {
         _chai.expect(JSON.stringify(_Harptos({
             dayOfMonth: 21,
             monthOfYear: 7,
@@ -1447,7 +1447,7 @@ _mocha.describe('harptos', () => {
         }))).to.equal('{"dayOfMonth":31,"monthOfYear":9,"year":1492}');
     });
 
-    _mocha.it('should serialize to a date string', () => {
+    _test.it('should serialize to a date string', () => {
         _chai.expect(`${_Harptos({
             dayOfMonth: 21,
             monthOfYear: 7,
@@ -1545,7 +1545,7 @@ _mocha.describe('harptos', () => {
         })}`).to.equal('1492-09-31');
     });
 
-    _mocha.it('should serialize to a number of days since Dalereckoning', () => {
+    _test.it('should serialize to a number of days since Dalereckoning', () => {
         _chai.expect(+_Harptos({
             dayOfMonth: 21,
             monthOfYear: 7,
@@ -1643,7 +1643,7 @@ _mocha.describe('harptos', () => {
         })).to.equal(545227);
     });
 
-    _mocha.it('should allow comparisons', () => {
+    _test.it('should allow comparisons', () => {
         _chai.expect(_Harptos.compare(_Harptos({
             dayOfMonth: 1,
             monthOfYear: 1,
@@ -1735,7 +1735,7 @@ _mocha.describe('harptos', () => {
         }))).to.be.false;
     });
 
-    _mocha.it('should allow construction of clones', () => {
+    _test.it('should allow construction of clones', () => {
         const a = _Harptos({
                 dayOfMonth: 3,
                 monthOfYear: 4,
@@ -1747,7 +1747,7 @@ _mocha.describe('harptos', () => {
         _chai.expect(a.equals(b)).to.be.true;
     });
 
-    _mocha.it('should cache calculated values', () => {
+    _test.it('should cache calculated values', () => {
         const harptos = _Harptos({
             dayOfMonth: 10,
             monthOfYear: 10,
@@ -1761,7 +1761,7 @@ _mocha.describe('harptos', () => {
         _chai.expect(harptos.season).to.equal(harptos.season);
     });
 
-    _mocha.it('should not allow invalid configs', () => {
+    _test.it('should not allow invalid configs', () => {
         _chai.expect(() => {
             _Harptos();
         }).to.throw(_Error).with.property('name', 'TypeError');

@@ -13,16 +13,8 @@ year occurs every four years.
 This module's default export is a function. This function can be called with the
 `new` keyword as a constructor or called without the `new` keyword as a factory.
 
-When using ECMAScript modules:
-
 ```JavaScript
 import _Harptos from 'harptos';
-```
-
-When using CommonJS modules:
-
-```JavaScript
-const _Harptos = require('harptos').default;
 ```
 
 ### Constructor

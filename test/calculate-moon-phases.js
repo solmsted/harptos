@@ -1,9 +1,9 @@
-import _calculateMoonPhases from '../js/calculate-moon-phases.js';
-import _chai from 'chai';
-import _mocha from 'mocha';
+import _calculateMoonPhases from '../lib/calculate-moon-phases.js';
+import _chai from 'isotropic-dev-dependencies/lib/chai.js';
+import _test from 'node:test';
 
-_mocha.describe('calculate-moon-phases', () => {
-    _mocha.it('should calculate moon phases', () => {
+_test.describe('calculate-moon-phases', () => {
+    _test.it('should calculate moon phases', () => {
         _chai.expect(_calculateMoonPhases({
             synodicPeriod: 8
         })).to.deep.equal([{
