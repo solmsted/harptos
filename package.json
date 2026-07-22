@@ -5,7 +5,8 @@
         "isotropic-error": "~0.14.0",
         "isotropic-make": "~0.14.0",
         "isotropic-property-chainer": "~0.15.0",
-        "roll-of-years": "~0.1.0"
+        "roll-of-years": "~0.1.0",
+        "selune": "~0.1.0"
     },
     "description": "Class for representing a date in the Calendar of Harptos",
     "devDependencies": {
