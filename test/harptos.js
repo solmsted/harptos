@@ -6,6 +6,7 @@ import _test from 'node:test';
 _test.describe('harptos', () => {
     _test.it('should construct harptos objects', () => {
         _chai.expect(_Harptos).to.be.a('function');
+        _chai.expect(_Harptos).to.have.property('name', 'Harptos');
 
         const harptos = new _Harptos({
             dayOfMonth: 3,
@@ -14,6 +15,7 @@ _test.describe('harptos', () => {
         });
 
         _chai.expect(harptos).to.be.an.instanceOf(_Harptos);
+        _chai.expect(harptos).to.be.a('Harptos');
 
         _chai.expect(harptos).to.have.property('dayOfMonth', 3);
         _chai.expect(harptos).to.have.property('monthOfYear', 2);
@@ -21,8 +23,6 @@ _test.describe('harptos', () => {
     });
 
     _test.it('should be a harptos object factory', () => {
-        _chai.expect(_Harptos).to.be.a('function');
-
         const harptos = _Harptos({
             dayOfMonth: 3,
             monthOfYear: 2,
@@ -1822,5 +1822,518 @@ _test.describe('harptos', () => {
                 year: 0
             });
         }).to.throw(_Error).with.property('name', 'RangeError');
+    });
+
+    _test.it('should add durations', () => {
+        {
+            const harptos = _Harptos({
+                dayOfMonth: 15,
+                monthOfYear: 6,
+                year: 1492
+            });
+
+            _chai.expect(harptos.add({
+                days: 5
+            }).toString()).to.equal('1492-06-20');
+
+            _chai.expect(harptos.add({
+                tendays: 2
+            }).toString()).to.equal('1492-07-05');
+
+            _chai.expect(harptos.add({
+                months: 1
+            }).toString()).to.equal('1492-07-15');
+
+            _chai.expect(harptos.add({
+                months: 8
+            }).toString()).to.equal('1493-02-15');
+
+            _chai.expect(harptos.add({
+                years: 1
+            }).toString()).to.equal('1493-06-15');
+
+            _chai.expect(harptos.add({
+                days: 3,
+                months: 2,
+                tendays: 1,
+                years: 1
+            }).toString()).to.equal('1493-08-28');
+        }
+
+        {
+            const harptos = _Harptos({
+                dayOfMonth: 15,
+                monthOfYear: 6,
+                year: 1492
+            });
+
+            _chai.expect(harptos.add().equals(harptos)).to.be.true;
+            _chai.expect(harptos.add({}).equals(harptos)).to.be.true;
+        }
+    });
+
+    _test.it('should subtract durations', () => {
+        const harptos = _Harptos({
+            dayOfMonth: 15,
+            monthOfYear: 6,
+            year: 1492
+        });
+
+        _chai.expect(harptos.subtract({
+            days: 5
+        }).toString()).to.equal('1492-06-10');
+
+        _chai.expect(harptos.subtract({
+            months: 1
+        }).toString()).to.equal('1492-05-15');
+
+        _chai.expect(harptos.subtract({
+            months: 7
+        }).toString()).to.equal('1491-11-15');
+
+        _chai.expect(harptos.subtract({
+            years: 1
+        }).toString()).to.equal('1491-06-15');
+
+        _chai.expect(harptos.subtract({
+            days: 5
+        }).equals(harptos.add({
+            days: -5
+        }))).to.be.true;
+    });
+
+    _test.it('should constrain the day of month when adding across leap years', () => {
+        {
+            const harptos = _Harptos({
+                dayOfMonth: 32,
+                monthOfYear: 7,
+                year: 1492
+            });
+
+            _chai.expect(harptos.isShieldmeet).to.be.true;
+
+            _chai.expect(harptos.add({
+                years: 1
+            }).toString()).to.equal('1493-07-31');
+
+            _chai.expect(harptos.add({
+                months: 12
+            }).toString()).to.equal('1493-07-31');
+
+            _chai.expect(harptos.add({
+                years: 4
+            }).toString()).to.equal('1496-07-32');
+        }
+
+        _chai.expect(_Harptos({
+            dayOfMonth: 31,
+            monthOfYear: 7,
+            year: 1491
+        }).add({
+            years: 1
+        }).toString()).to.equal('1492-07-31');
+    });
+
+    _test.it('should provide the duration until and since another date', () => {
+        const a = _Harptos({
+                dayOfMonth: 1,
+                monthOfYear: 1,
+                year: 1492
+            }),
+            b = _Harptos({
+                dayOfMonth: 1,
+                monthOfYear: 1,
+                year: 1493
+            });
+
+        _chai.expect(a.until(b)).to.deep.equal({
+            days: 366
+        });
+
+        _chai.expect(a.since(b)).to.deep.equal({
+            days: -366
+        });
+
+        _chai.expect(b.until(a)).to.deep.equal({
+            days: -366
+        });
+
+        _chai.expect(a.until('1492-01-11')).to.deep.equal({
+            days: 10
+        });
+
+        _chai.expect(a.add(a.until(b)).equals(b)).to.be.true;
+    });
+
+    _test.it('should create modified copies with with', () => {
+        const harptos = _Harptos({
+            dayOfMonth: 15,
+            monthOfYear: 6,
+            year: 1492
+        });
+
+        _chai.expect(harptos.with({
+            year: 1500
+        }).toString()).to.equal('1500-06-15');
+
+        _chai.expect(harptos.with({
+            monthOfYear: 3
+        }).toString()).to.equal('1492-03-15');
+
+        _chai.expect(harptos.with({
+            dayOfMonth: 1
+        }).toString()).to.equal('1492-06-01');
+
+        _chai.expect(harptos.with({
+            dayOfMonth: 1,
+            monthOfYear: 1
+        }).toString()).to.equal('1492-01-01');
+
+        _chai.expect(harptos.with().equals(harptos)).to.be.true;
+        _chai.expect(harptos.with({}).equals(harptos)).to.be.true;
+
+        _chai.expect(() => {
+            harptos.with({
+                dayOfMonth: 31
+            });
+        }).to.throw(_Error).with.property('name', 'RangeError');
+    });
+
+    _test.it('should provide the number of days in the month and year', () => {
+        _chai.expect(_Harptos({
+            dayOfMonth: 15,
+            monthOfYear: 6,
+            year: 1492
+        }).daysInMonth).to.equal(30);
+
+        _chai.expect(_Harptos({
+            dayOfMonth: 1,
+            monthOfYear: 1,
+            year: 1492
+        }).daysInMonth).to.equal(31);
+
+        _chai.expect(_Harptos({
+            dayOfMonth: 1,
+            monthOfYear: 7,
+            year: 1492
+        }).daysInMonth).to.equal(32);
+
+        _chai.expect(_Harptos({
+            dayOfMonth: 1,
+            monthOfYear: 7,
+            year: 1491
+        }).daysInMonth).to.equal(31);
+
+        _chai.expect(_Harptos({
+            dayOfMonth: 1,
+            monthOfYear: 1,
+            year: 1492
+        }).daysInYear).to.equal(366);
+
+        _chai.expect(_Harptos({
+            dayOfMonth: 1,
+            monthOfYear: 1,
+            year: 1491
+        }).daysInYear).to.equal(365);
+    });
+
+    _test.it('should identify festivals, Shieldmeet, and the tenday', () => {
+        {
+            const harptos = _Harptos({
+                dayOfMonth: 15,
+                monthOfYear: 6,
+                year: 1492
+            });
+
+            _chai.expect(harptos.isFestival).to.be.false;
+            _chai.expect(harptos.isShieldmeet).to.be.false;
+            _chai.expect(harptos.tenday).to.equal(2);
+        }
+
+        _chai.expect(_Harptos({
+            dayOfMonth: 5,
+            monthOfYear: 6,
+            year: 1492
+        }).tenday).to.equal(1);
+
+        _chai.expect(_Harptos({
+            dayOfMonth: 25,
+            monthOfYear: 6,
+            year: 1492
+        }).tenday).to.equal(3);
+
+        {
+            const harptos = _Harptos({
+                dayOfMonth: 31,
+                monthOfYear: 7,
+                year: 1492
+            });
+
+            _chai.expect(harptos.isFestival).to.be.true;
+            _chai.expect(harptos.isShieldmeet).to.be.false;
+            _chai.expect(harptos.tenday).to.be.undefined;
+        }
+
+        {
+            const harptos = _Harptos({
+                dayOfMonth: 32,
+                monthOfYear: 7,
+                year: 1492
+            });
+
+            _chai.expect(harptos.isFestival).to.be.true;
+            _chai.expect(harptos.isShieldmeet).to.be.true;
+            _chai.expect(harptos.tenday).to.be.undefined;
+        }
+
+        [{
+            dayOfMonth: 31,
+            monthOfYear: 1
+        }, {
+            dayOfMonth: 31,
+            monthOfYear: 4
+        }, {
+            dayOfMonth: 31,
+            monthOfYear: 9
+        }, {
+            dayOfMonth: 31,
+            monthOfYear: 11
+        }].forEach(({
+            dayOfMonth,
+            monthOfYear
+        }) => {
+            _chai.expect(_Harptos({
+                dayOfMonth,
+                monthOfYear,
+                year: 1492
+            }).isFestival).to.be.true;
+        });
+    });
+
+    _test.it('should treat non-instances as unequal', () => {
+        const harptos = _Harptos({
+            dayOfMonth: 15,
+            monthOfYear: 6,
+            year: 1492
+        });
+
+        _chai.expect(harptos.equals()).to.be.false;
+        _chai.expect(harptos.equals(null)).to.be.false;
+        _chai.expect(harptos.equals('1492-06-15')).to.be.false;
+        _chai.expect(harptos.equals(harptos)).to.be.true;
+    });
+
+    _test.it('should reject non-instances from compare', () => {
+        const harptos = _Harptos({
+            dayOfMonth: 15,
+            monthOfYear: 6,
+            year: 1492
+        });
+
+        _chai.expect(() => {
+            _Harptos.compare(harptos, void null);
+        }).to.throw(_Error).with.property('name', 'TypeError');
+
+        _chai.expect(() => {
+            _Harptos.compare(null, harptos);
+        }).to.throw(_Error).with.property('name', 'TypeError');
+    });
+
+    _test.it('should provide the start and end of the month and year', () => {
+        const harptos = _Harptos({
+            dayOfMonth: 15,
+            monthOfYear: 6,
+            year: 1492
+        });
+
+        _chai.expect(harptos.startOfMonth().toString()).to.equal('1492-06-01');
+        _chai.expect(harptos.endOfMonth().toString()).to.equal('1492-06-30');
+        _chai.expect(harptos.startOfYear().toString()).to.equal('1492-01-01');
+        _chai.expect(harptos.endOfYear().toString()).to.equal('1492-12-30');
+    });
+
+    _test.it('should include the festival day as the end of its month', () => {
+        _chai.expect(_Harptos({
+            dayOfMonth: 5,
+            monthOfYear: 1,
+            year: 1492
+        }).endOfMonth().toString()).to.equal('1492-01-31');
+
+        _chai.expect(_Harptos({
+            dayOfMonth: 15,
+            monthOfYear: 7,
+            year: 1492
+        }).endOfMonth().toString()).to.equal('1492-07-32');
+
+        _chai.expect(_Harptos({
+            dayOfMonth: 15,
+            monthOfYear: 7,
+            year: 1493
+        }).endOfMonth().toString()).to.equal('1493-07-31');
+    });
+
+    _test.it('should provide the start and end of the tenday', () => {
+        [{
+            dayOfMonth: 1,
+            expectedEnd: 10,
+            expectedStart: 1
+        }, {
+            dayOfMonth: 10,
+            expectedEnd: 10,
+            expectedStart: 1
+        }, {
+            dayOfMonth: 11,
+            expectedEnd: 20,
+            expectedStart: 11
+        }, {
+            dayOfMonth: 20,
+            expectedEnd: 20,
+            expectedStart: 11
+        }, {
+            dayOfMonth: 21,
+            expectedEnd: 30,
+            expectedStart: 21
+        }, {
+            dayOfMonth: 30,
+            expectedEnd: 30,
+            expectedStart: 21
+        }].forEach(({
+            dayOfMonth,
+            expectedEnd,
+            expectedStart
+        }) => {
+            const harptos = _Harptos({
+                dayOfMonth,
+                monthOfYear: 6,
+                year: 1492
+            });
+
+            _chai.expect(harptos.startOfTenday().dayOfMonth).to.equal(expectedStart);
+            _chai.expect(harptos.endOfTenday().dayOfMonth).to.equal(expectedEnd);
+        });
+    });
+
+    _test.it('should have no tenday on festival days but still bound the month and year', () => {
+        const harptos = _Harptos({
+            dayOfMonth: 32,
+            monthOfYear: 7,
+            year: 1492
+        });
+
+        _chai.expect(harptos.startOfTenday()).to.be.undefined;
+        _chai.expect(harptos.endOfTenday()).to.be.undefined;
+        _chai.expect(harptos.startOfMonth().toString()).to.equal('1492-07-01');
+        _chai.expect(harptos.endOfMonth().toString()).to.equal('1492-07-32');
+        _chai.expect(harptos.startOfYear().toString()).to.equal('1492-01-01');
+        _chai.expect(harptos.endOfYear().toString()).to.equal('1492-12-30');
+
+        _chai.expect(_Harptos({
+            dayOfMonth: 31,
+            monthOfYear: 1,
+            year: 1492
+        }).startOfTenday()).to.be.undefined;
+    });
+
+    _test.it('should round-trip between day numbers and date fields', () => {
+        for (let day = -5000; day <= 5000; day += 1) {
+            const harptos = _Harptos(day);
+
+            _chai.expect(harptos.day).to.equal(day);
+            _chai.expect(_Harptos({
+                dayOfMonth: harptos.dayOfMonth,
+                monthOfYear: harptos.monthOfYear,
+                year: harptos.year
+            }).day).to.equal(day);
+        }
+    });
+
+    _test.it('should iterate a half-open range of dates', () => {
+        const dates = [
+            ..._Harptos.range('1492-06-28', '1492-07-03')
+        ];
+
+        _chai.expect(dates[0]).to.be.an.instanceof(_Harptos);
+
+        _chai.expect(dates.map(date => date.toString())).to.deep.equal([
+            '1492-06-28',
+            '1492-06-29',
+            '1492-06-30',
+            '1492-07-01',
+            '1492-07-02'
+        ]);
+    });
+
+    _test.it('should accept any constructor input as range bounds', () => {
+        const start = _Harptos({
+            dayOfMonth: 1,
+            monthOfYear: 1,
+            year: 1492
+        });
+
+        _chai.expect([
+            ..._Harptos.range(start, start.day + 3)
+        ].map(date => date.toString())).to.deep.equal([
+            '1492-01-01',
+            '1492-01-02',
+            '1492-01-03'
+        ]);
+
+        _chai.expect([
+            ..._Harptos.range(0, 3)
+        ].map(date => date.day)).to.deep.equal([
+            0,
+            1,
+            2
+        ]);
+    });
+
+    _test.it('should return an iterable iterator', () => {
+        const iterator = _Harptos.range('1492-01-01', '1492-01-03');
+
+        _chai.expect(iterator[Symbol.iterator]()).to.equal(iterator);
+        _chai.expect(iterator.next().value.toString()).to.equal('1492-01-01');
+        _chai.expect(iterator.next().value.toString()).to.equal('1492-01-02');
+
+        {
+            const result = iterator.next();
+
+            _chai.expect(result.done).to.be.true;
+            _chai.expect(result.value).to.be.undefined;
+        }
+    });
+
+    _test.it('should produce an empty range when start is not before end', () => {
+        _chai.expect([
+            ..._Harptos.range('1492-06-15', '1492-06-15')
+        ]).to.deep.equal([]);
+        _chai.expect([
+            ..._Harptos.range('1492-06-20', '1492-06-15')
+        ]).to.deep.equal([]);
+    });
+
+    _test.it('should iterate across year boundaries', () => {
+        const end = _Harptos({
+                dayOfMonth: 2,
+                monthOfYear: 1,
+                year: 1492
+            }),
+            start = _Harptos({
+                dayOfMonth: 30,
+                monthOfYear: 12,
+                year: 1491
+            });
+
+        {
+            const dates = [
+                ..._Harptos.range(start, end)
+            ];
+
+            _chai.expect(dates.map(date => date.toString())).to.deep.equal([
+                '1491-12-30',
+                '1492-01-01'
+            ]);
+
+            _chai.expect(dates.length).to.equal(start.until(end).days);
+        }
     });
 });
